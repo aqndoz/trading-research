@@ -1,0 +1,20 @@
+# PostgreSQL for the Ubuntu research server. Bound to the Tailscale interface only.
+# Set TR_TAILSCALE_IP in .env (output of `tailscale ip -4`). Never bind 0.0.0.0.
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${TR_DB_NAME:-trading_research}
+      POSTGRES_USER: ${TR_DB_USER:-trading}
+      POSTGRES_PASSWORD: ${TR_DB_PASSWORD:?set TR_DB_PASSWORD in .env}
+    ports:
+      - "${TR_TAILSCALE_IP:-127.0.0.1}:${TR_DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TR_DB_USER:-trading} -d ${TR_DB_NAME:-trading_research}"]
+      interval: 10s
+      retries: 5
+volumes:
+  pgdata:
