@@ -1,0 +1,29 @@
+# Database schema (migration 0001)
+Managed by Alembic (`src/tradingresearch/migrations`). Apply with `tr-check --init-db`.
+Rows in `price_bars`, `corporate_actions`, `validation_issues` are **append-only**; a new retrieval
+creates a new `datasets` row, so earlier versions are never altered.
+
+| Table | Purpose |
+|---|---|
+| instruments | symbol, name, asset_type (equity/index/fx), currency |
+| datasets | one retrieval: source, frequency, **retrieved_at**, first/last observation, row count, SHA-256 of raw file, raw file path, **limitations** |
+| price_bars | **bar_date** (observation date) + open/high/low/close/adj_close/volume; NULL = not provided by source (never filled) |
+| corporate_actions | dividends and splits per dataset |
+| validation_issues | flags from validation (check name, date, detail) |
+| collection_failures | every failed fetch, with error text |
+| schema_info | Phase 1 leftover (kept; Alembic's `alembic_version` is authoritative) |
+
+Provenance mapping: source/retrieval timestamp/frequency/limitations -> `datasets`; observation timestamp
+-> `price_bars.bar_date`; instrument identifier -> `instruments.symbol`.
+
+Raw files: `data/raw/<source>/<symbol>/<UTC timestamp>.csv`, created exclusively (never overwritten).
+
+## Validation checks (`validation.py`)
+empty, date_order, duplicate, future_date, missing_value, non_positive, ohlc_inconsistent,
+gap (> 5 calendar days; holidays are not modelled), large_move (> 25% daily; threshold configurable).
+Checks flag only. Duplicate dates are stored once (first kept); the raw file keeps everything.
+
+## Point-in-time (market data only so far)
+`load_bars(engine, symbol, as_of=...)` returns the dataset version retrieved at or before `as_of`, with
+observations after `as_of` removed. Caveat: it relies on retrieval time, so history before your first
+collection is "as revised today", not as originally published.

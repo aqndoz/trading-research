@@ -1,27 +1,18 @@
-"""Database access. Phase 1 only provides connection + a tiny metadata table."""
+"""Database access. Schema is managed by Alembic (see migrations/)."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from pathlib import Path
 
-from sqlalchemy import DateTime, String, create_engine, select, text
+from alembic import command
+from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
 from .config import Settings
+from .schema import Base, SchemaInfo  # noqa: F401  (re-exported)
 
-
-class Base(DeclarativeBase):
-    pass
-
-
-class SchemaInfo(Base):
-    """Records which schema version / foundation init has been applied."""
-    __tablename__ = "schema_info"
-    key: Mapped[str] = mapped_column(String(64), primary_key=True)
-    value: Mapped[str] = mapped_column(String(256))
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
-    )
+MIGRATIONS = Path(__file__).parent / "migrations"
 
 
 def make_engine(settings: Settings) -> Engine:
@@ -29,21 +20,20 @@ def make_engine(settings: Settings) -> Engine:
 
 
 def init_db(engine: Engine) -> None:
-    """Idempotent: creates tables if missing, never drops or overwrites data."""
-    Base.metadata.create_all(engine)
-    with Session(engine) as s:
-        if s.get(SchemaInfo, "schema_version") is None:
-            s.add(SchemaInfo(key="schema_version", value="0.1.0-foundation"))
-            s.commit()
+    """Idempotent: applies pending migrations. Never drops data."""
+    cfg = Config()
+    cfg.set_main_option("script_location", str(MIGRATIONS))
+    with engine.begin() as conn:
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "head")
 
 
 def check_connection(engine: Engine) -> str:
+    q = "select version()" if engine.dialect.name == "postgresql" else "select sqlite_version()"
     with engine.connect() as c:
-        return c.execute(text("select version()" if engine.dialect.name == "postgresql"
-                              else "select sqlite_version()")).scalar_one()
+        return c.execute(text(q)).scalar_one()
 
 
 def get_schema_version(engine: Engine) -> str | None:
-    with Session(engine) as s:
-        row = s.execute(select(SchemaInfo).where(SchemaInfo.key == "schema_version")).scalar_one_or_none()
-        return row.value if row else None
+    with engine.connect() as c:
+        return MigrationContext.configure(c).get_current_revision()

@@ -13,16 +13,22 @@ dependencies = [
   "SQLAlchemy>=2.0",
   "psycopg[binary]>=3.1",
   "python-dotenv>=1.0",
+  "alembic>=1.13",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+market = ["yfinance>=0.2.40"]
 
 [project.scripts]
 tr-check = "tradingresearch.cli:main"
+tr-collect = "tradingresearch.collect_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tradingresearch = ["migrations/script.py.mako"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

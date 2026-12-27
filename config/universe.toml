@@ -1,0 +1,72 @@
+# Initial universe (Phase 2). Edit freely; ~10 liquid US shares, a broad index, one FX pair.
+[[instrument]]
+symbol = "^GSPC"
+name = "S&P 500 index"
+asset_type = "index"
+currency = "USD"
+
+[[instrument]]
+symbol = "NZDUSD=X"
+name = "NZD/USD exchange rate"
+asset_type = "fx"
+currency = "USD"
+
+[[instrument]]
+symbol = "AAPL"
+name = "Apple"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "MSFT"
+name = "Microsoft"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "JPM"
+name = "JPMorgan Chase"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "JNJ"
+name = "Johnson & Johnson"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "XOM"
+name = "Exxon Mobil"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "PG"
+name = "Procter & Gamble"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "KO"
+name = "Coca-Cola"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "WMT"
+name = "Walmart"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "HD"
+name = "Home Depot"
+asset_type = "equity"
+currency = "USD"
+
+[[instrument]]
+symbol = "UNH"
+name = "UnitedHealth"
+asset_type = "equity"
+currency = "USD"
