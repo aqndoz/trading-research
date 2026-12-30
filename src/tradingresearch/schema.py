@@ -114,3 +114,23 @@ class EconomicValue(Base):
     vintage: Mapped[str] = mapped_column(String(32))
     available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     value: Mapped[float | None] = mapped_column(Double, nullable=True)
+
+
+class Document(Base):
+    """One published item (metadata and link only). Append-only."""
+    __tablename__ = "documents"
+    __table_args__ = (UniqueConstraint("source", "symbol", "external_id"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source: Mapped[str] = mapped_column(String(32))
+    external_id: Mapped[str] = mapped_column(String(128))
+    symbol: Mapped[str] = mapped_column(String(32), index=True)
+    kind: Mapped[str] = mapped_column(String(16))        # e.g. 8-K, 10-Q
+    event_codes: Mapped[str] = mapped_column(String(128))  # 8-K item numbers, e.g. 2.02 = results
+    title: Mapped[str] = mapped_column(Text)
+    url: Mapped[str] = mapped_column(Text)
+    published_on: Mapped[date] = mapped_column(Date)
+    source_timestamp: Mapped[str] = mapped_column(String(40))  # as received; NOT trusted
+    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    reliability: Mapped[str] = mapped_column(String(32))
+    raw_path: Mapped[str] = mapped_column(String(512))

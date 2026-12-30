@@ -37,3 +37,8 @@ must include a time zone) is after D. Unfinished bars stay stored and are flagge
 changed a period's value). `economic.as_of(engine, series, when)` returns the series as published by
 `when`. Availability is late on purpose: monthly vintages count from the next month, quarterly from
 the quarter's third month. Source terms: informational, educational and research use.
+
+## Documents (migration 0003)
+`documents` holds SEC filing metadata and links. `sec.documents_as_of(engine, when)` returns what was
+known at `when`: a filing counts from midnight New York time after its filing date, because the API
+timestamp is unreliable. Companies that changed legal entity may have shorter histories.
