@@ -42,3 +42,6 @@ the quarter's third month. Source terms: informational, educational and research
 `documents` holds SEC filing metadata and links. `sec.documents_as_of(engine, when)` returns what was
 known at `when`: a filing counts from midnight New York time after its filing date, because the API
 timestamp is unreliable. Companies that changed legal entity may have shorter histories.
+
+## Treasury yields
+`tr-yields` stores UST2Y and UST10Y in the economic tables; known from the next day (New York).

@@ -72,3 +72,18 @@ symbol = "UNH"
 name = "UnitedHealth"
 asset_type = "equity"
 currency = "USD"
+
+# Commodities: continuous front-month futures (jumps at contract changes are not adjusted)
+[[instrument]]
+symbol = "CL=F"
+name = "Crude oil (WTI) futures"
+exchange = "NYMEX"
+currency = "USD"
+asset_type = "commodity"
+
+[[instrument]]
+symbol = "GC=F"
+name = "Gold futures"
+exchange = "COMEX"
+currency = "USD"
+asset_type = "commodity"

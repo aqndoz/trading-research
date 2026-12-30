@@ -27,6 +27,7 @@ tr-check = "tradingresearch.cli:main"
 tr-collect = "tradingresearch.collect_cli:main"
 tr-econ = "tradingresearch.economic:main"
 tr-filings = "tradingresearch.sec:main"
+tr-yields = "tradingresearch.treasury:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

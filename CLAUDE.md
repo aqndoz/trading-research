@@ -14,7 +14,8 @@ Never overwrite raw data, never invent values, never commit secrets (`.env`).
 ## Status
 Phases 1-2 are written. Live Yahoo collection and the server setup are unconfirmed: check them.
 Phase 3 is approved. `tr-econ` is verified on real data by the owner. `tr-filings` (SEC) is tested only
-with made-up data until the owner runs it. Remaining: step 4 below and GDELT.
+with made-up data; the owner has since verified it. `tr-yields` and oil/gold prices added.
+Remaining: Stats NZ, central bank releases, then GDELT.
 1. New migration 0002, append-only, every record with `available_at`; `as_of(t)` queries;
    tests proving no look-ahead. Date-only publications count from the next day.
 2. US macro vintages from the Philadelphia Fed real-time data set (read its terms first).
