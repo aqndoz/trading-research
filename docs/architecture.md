@@ -19,7 +19,8 @@ Develop on Windows -> commit/push to a Git remote (or a bare repo on the server 
 ## Security
 - PostgreSQL port bound to the Tailscale IP (or localhost), never 0.0.0.0, no router port-forwarding.
 - Credentials only in `.env` (git-ignored) or real environment variables.
-- Ubuntu: also `sudo ufw allow in on tailscale0 to any port 5432` and `sudo ufw default deny incoming`.
+- Note: `ufw` rules do NOT filter ports published by Docker. The protection for PostgreSQL is the
+  bind address (`TR_TAILSCALE_IP`). Check with `sudo ss -ltnp | grep 5432`: never `0.0.0.0`.
 
 ## Layout decision (needs your approval)
 Python code lives in `src/tradingresearch/`. The top-level directories from your brief

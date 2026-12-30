@@ -1,0 +1,24 @@
+# Instructions for Claude
+
+## The owner
+Not a technical person. Use plain language. Fix glaring bugs and safety problems without asking,
+and report each in a sentence. Ask before choosing data providers or changing the architecture.
+Give exact commands with expected output for anything only the owner can run.
+
+## Project
+Educational research only: backtesting and simulated paper trading. No brokerage or real money.
+Python package in `src/tradingresearch/`; tests in `tests/` (run `pytest -q` after every change).
+Windows laptop for development, Ubuntu server (PostgreSQL in Docker) over Tailscale, New Zealand.
+Never overwrite raw data, never invent values, never commit secrets (`.env`).
+
+## Status
+Phases 1-2 are written. Live Yahoo collection and the server setup are unconfirmed: check them.
+Phase 3 (point-in-time news and economic data) is not started and its plan awaits approval:
+1. New migration 0002, append-only, every record with `available_at`; `as_of(t)` queries;
+   tests proving no look-ahead. Date-only publications count from the next day.
+2. US macro vintages from the Philadelphia Fed real-time data set (read its terms first).
+3. SEC EDGAR filings; then Stats NZ, central bank releases, Treasury yields, commodities.
+4. GDELT last. Store headlines and links, not article text.
+
+Do NOT use FRED or ALFRED: their terms forbid storing the data and using it for machine learning.
+Do not start Phase 4 until Phase 3 is approved as complete.

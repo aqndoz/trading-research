@@ -27,3 +27,7 @@ Checks flag only. Duplicate dates are stored once (first kept); the raw file kee
 `load_bars(engine, symbol, as_of=...)` returns the dataset version retrieved at or before `as_of`, with
 observations after `as_of` removed. Caveat: it relies on retrieval time, so history before your first
 collection is "as revised today", not as originally published.
+
+## Visibility rule for price bars
+`load_bars` shows a bar dated D only if it was retrieved after D ended (UTC) and `as_of` (which
+must include a time zone) is after D. Unfinished bars stay stored and are flagged `unfinished_bar`.

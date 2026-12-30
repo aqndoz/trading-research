@@ -1,4 +1,5 @@
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -196,3 +197,38 @@ def test_downgrade_then_upgrade(engine):
         assert "price_bars" not in inspect(c).get_table_names()
         command.upgrade(cfg, "head")
         assert "price_bars" in inspect(c).get_table_names()
+
+
+def utc(month, day, hour=0):
+    return datetime(2024, month, day, hour, tzinfo=timezone.utc)
+
+
+def test_reverted_revision_is_recorded(engine, tmp_path):
+    changed = good_bars()
+    changed.iloc[0, changed.columns.get_loc("adj_close")] = 99.0
+    for day, bars in [(1, good_bars()), (2, changed), (3, good_bars())]:
+        assert run(engine, tmp_path, Fake(bars), now=utc(6, day)).status == "stored"
+    assert load_bars(engine, "TEST")["adj_close"].iloc[0] == pytest.approx(100.4)
+
+
+def test_same_day_bar_hidden_in_any_time_zone(engine, tmp_path):
+    run(engine, tmp_path)
+    auckland_morning = datetime(2024, 1, 3, 9, tzinfo=ZoneInfo("Pacific/Auckland"))
+    for when in (auckland_morning, utc(1, 3, 23)):
+        assert all(d < date(2024, 1, 3) for d in load_bars(engine, "TEST", as_of=when).index)
+
+
+def test_as_of_without_time_zone_rejected(engine):
+    with pytest.raises(ValueError):
+        load_bars(engine, "TEST", as_of=datetime(2024, 1, 3))
+
+
+def test_unfinished_bar_hidden_until_confirmed(engine, tmp_path):
+    bars = good_bars(3)  # 2, 3 and 4 January
+    first = run(engine, tmp_path, Fake(bars), now=utc(1, 4, 16))
+    assert first.issues == 1
+    assert load_bars(engine, "TEST").index.max() == date(2024, 1, 3)
+    assert run(engine, tmp_path, Fake(bars), now=utc(1, 4, 20)).status == "unchanged"
+    assert run(engine, tmp_path, Fake(bars), now=utc(1, 5)).status == "stored"
+    assert load_bars(engine, "TEST").index.max() == date(2024, 1, 4)
+    assert run(engine, tmp_path, Fake(bars), now=utc(1, 6)).status == "unchanged"

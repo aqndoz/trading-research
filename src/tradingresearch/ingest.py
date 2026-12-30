@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from .providers import Provider
 from .schema import (CollectionFailure, CorporateAction, Dataset, Instrument, PriceBar,
                      ValidationIssue)
-from .validation import validate_bars
+from .validation import Issue, validate_bars
 
 log = logging.getLogger(__name__)
 COLS = ["open", "high", "low", "close", "adj_close", "volume"]
@@ -32,6 +32,11 @@ class IngestResult:
 
 def _none(v):
     return None if pd.isna(v) else float(v)
+
+
+def _utc(t: datetime) -> datetime:
+    """SQLite drops time zones; everything stored is UTC."""
+    return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
 
 
 def save_raw(bars: pd.DataFrame, actions: pd.DataFrame, raw_dir: Path, source: str,
@@ -58,6 +63,8 @@ def ingest_symbol(engine: Engine, provider: Provider, inst: dict, start: date,
         res = provider.fetch(symbol, start, end)
         path, sha = save_raw(res.bars, res.actions, raw_dir, provider.name, symbol, now)
         issues = validate_bars(res.bars, today=now.date())
+        issues += [Issue("unfinished_bar", "retrieved before this UTC day ended; hidden", d.date())
+                   for d in pd.to_datetime(res.bars.index) if d.date() == _utc(now).date()]
 
         with Session(engine) as s:
             row = s.scalar(select(Instrument).where(Instrument.symbol == symbol))
@@ -66,16 +73,21 @@ def ingest_symbol(engine: Engine, provider: Provider, inst: dict, start: date,
                                  asset_type=inst["asset_type"], currency=inst.get("currency", ""))
                 s.add(row)
                 s.flush()
-            same = s.scalar(select(Dataset.id).where(Dataset.instrument_id == row.id,
-                                                     Dataset.content_sha256 == sha))
-            if same:  # identical content already stored: don't create a duplicate version
-                path.unlink()
-                return IngestResult(symbol, "unchanged", same)
+            # Compare with the LATEST version only, so a source reverting a revision is recorded.
+            last = s.scalars(select(Dataset).where(Dataset.instrument_id == row.id)
+                             .order_by(Dataset.retrieved_at.desc(), Dataset.id.desc())).first()
+            if last is not None and last.content_sha256 == sha:
+                # Same content again is a new version only if it now confirms a bar that was
+                # unfinished (hidden) when first retrieved.
+                seen = _utc(last.retrieved_at).date()
+                if not (last.last_obs >= seen and _utc(now).date() > last.last_obs):
+                    path.unlink()
+                    return IngestResult(symbol, "unchanged", last.id)
 
             bars = res.bars[~pd.to_datetime(res.bars.index).duplicated(keep="first")]
             bars = bars.sort_index()
             ds = Dataset(instrument_id=row.id, source=res.source, frequency=res.frequency,
-                         retrieved_at=now, first_obs=bars.index.min().date(),
+                         retrieved_at=_utc(now), first_obs=bars.index.min().date(),
                          last_obs=bars.index.max().date(), row_count=len(bars),
                          content_sha256=sha, raw_path=str(path), limitations=res.limitations)
             s.add(ds)
@@ -102,7 +114,14 @@ def ingest_symbol(engine: Engine, provider: Provider, inst: dict, start: date,
 def load_bars(engine: Engine, symbol: str, as_of: datetime | None = None,
               dataset_id: int | None = None) -> pd.DataFrame:
     """Bars from one dataset version. Default: latest version retrieved at or before `as_of`
-    (point-in-time: what we actually held then). Observations dated after as_of are excluded."""
+    (point-in-time: what we actually held then).
+
+    A bar dated D is visible only if it was retrieved after day D ended (UTC), and, when `as_of`
+    is given, only if `as_of` is also after day D. This is deliberately conservative."""
+    if as_of is not None:
+        if as_of.tzinfo is None:
+            raise ValueError("as_of must include a time zone")
+        as_of = as_of.astimezone(timezone.utc)
     with Session(engine) as s:
         q = select(Dataset).join(Instrument).where(Instrument.symbol == symbol)
         if dataset_id is not None:
@@ -116,7 +135,10 @@ def load_bars(engine: Engine, symbol: str, as_of: datetime | None = None,
                          .order_by(PriceBar.bar_date)).all()
         df = pd.DataFrame([{"date": r.bar_date, **{c: getattr(r, c) for c in COLS}} for r in rows])
         df = df.set_index("date") if not df.empty else pd.DataFrame(columns=COLS)
-        if as_of is not None and not df.empty:
-            df = df[pd.to_datetime(df.index) <= pd.Timestamp(as_of.date())]
+        if not df.empty:
+            cutoff = _utc(ds.retrieved_at).date()
+            if as_of is not None:
+                cutoff = min(cutoff, as_of.date())
+            df = df[pd.to_datetime(df.index) < pd.Timestamp(cutoff)]
         df.attrs["dataset_id"] = ds.id
         return df
