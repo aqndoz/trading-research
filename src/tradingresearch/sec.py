@@ -66,7 +66,7 @@ def ingest(engine: Engine, symbol: str, cik: int, raw_dir: Path, fetch, *,
             held = set(s.scalars(select(Document.external_id).where(
                 Document.source == SOURCE, Document.symbol == symbol)))
             for n, (body, page) in enumerate(pages):
-                path = folder / f"{now.strftime('%Y%m%dT%H%M%S%fZ')}_{n}.json"
+                path = folder / f"{now.strftime('%Y%m%dT%H%M%S%fZ')}_{cik}_{n}.json"
                 new = []
                 for i, accession in enumerate(page["accessionNumber"]):
                     form, filed = page["form"][i], date.fromisoformat(page["filingDate"][i])
@@ -98,6 +98,22 @@ def ingest(engine: Engine, symbol: str, cik: int, raw_dir: Path, fetch, *,
         return None
 
 
+def ingest_company(engine: Engine, inst: dict, ciks: dict, raw_dir: Path, fetch,
+                   since: date) -> int | None:
+    """Current company number plus any former ones. Shared filings are stored once."""
+    symbol = inst["symbol"]
+    if symbol not in ciks:
+        log.error("%s is not in the SEC company list", symbol)
+        return None
+    total = 0
+    for cik in [ciks[symbol], *inst.get("former_ciks", [])]:
+        added = ingest(engine, symbol, cik, raw_dir, fetch, since=since)
+        if added is None:
+            return None
+        total += added
+    return total
+
+
 def documents_as_of(engine: Engine, when: datetime, symbol: str | None = None) -> list[Document]:
     """Everything a model could have known at `when`, oldest first."""
     if when.tzinfo is None:
@@ -121,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         log.error("Add TR_SEC_CONTACT_EMAIL=your@email to the .env file (the SEC requires it)")
         return 1
     with open(a.universe, "rb") as f:
-        symbols = [i["symbol"] for i in tomllib.load(f)["instrument"] if i["asset_type"] == "equity"]
+        companies = [i for i in tomllib.load(f)["instrument"] if i["asset_type"] == "equity"]
     engine = make_engine(s)
     init_db(engine)
     fetch = make_fetch(email)
@@ -131,9 +147,10 @@ def main(argv: list[str] | None = None) -> int:
         log.error("could not get the company list: %s", e)
         return 1
     failed = 0
-    for symbol in symbols:
-        added = ingest(engine, symbol, ciks[symbol], s.data_dir / "raw", fetch,
-                       since=date.fromisoformat(a.since)) if symbol in ciks else None
+    for inst in companies:
+        symbol = inst["symbol"]
+        added = ingest_company(engine, inst, ciks, s.data_dir / "raw", fetch,
+                               date.fromisoformat(a.since))
         docs = documents_as_of(engine, datetime.now(timezone.utc) + timedelta(days=2), symbol)
         log.info("%-5s %s added=%s total=%s earliest=%s", symbol,
                  "failed" if added is None else "ok", added or 0, len(docs),

@@ -38,6 +38,8 @@ currency = "USD"
 [[instrument]]
 symbol = "XOM"
 name = "Exxon Mobil"
+# Moved to a new legal company on 2026-07-01; older SEC filings are under the old number.
+former_ciks = [34088]
 asset_type = "equity"
 currency = "USD"
 

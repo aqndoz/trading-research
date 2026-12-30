@@ -1,12 +1,12 @@
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
 from tradingresearch.db import init_db
-from tradingresearch.sec import documents_as_of, ingest
+from tradingresearch.sec import documents_as_of, ingest, ingest_company
 
 
 def page(*filings):
@@ -54,3 +54,17 @@ def test_failure_logged(engine, tmp_path):
     def broken(url):
         raise ConnectionError("down")
     assert ingest(engine, "TEST", 1, tmp_path, broken) is None
+
+
+def test_former_company_number_read_without_duplicates(tmp_path):
+    e = create_engine("sqlite://", poolclass=StaticPool)
+    init_db(e)
+    asked = []
+
+    def record(url):
+        asked.append(url)
+        return fetch(url)
+
+    inst = {"symbol": "TEST", "former_ciks": [2]}
+    assert ingest_company(e, inst, {"TEST": 1}, tmp_path, record, date(2015, 1, 1)) == 2
+    assert any("CIK0000000002.json" in u for u in asked)
