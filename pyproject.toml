@@ -14,6 +14,7 @@ dependencies = [
   "psycopg[binary]>=3.1",
   "python-dotenv>=1.0",
   "alembic>=1.13",
+  "openpyxl>=3.1",  # reads Philadelphia Fed spreadsheets
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ market = ["yfinance>=0.2.40"]
 [project.scripts]
 tr-check = "tradingresearch.cli:main"
 tr-collect = "tradingresearch.collect_cli:main"
+tr-econ = "tradingresearch.economic:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -13,7 +13,8 @@ Never overwrite raw data, never invent values, never commit secrets (`.env`).
 
 ## Status
 Phases 1-2 are written. Live Yahoo collection and the server setup are unconfirmed: check them.
-Phase 3 (point-in-time news and economic data) is not started and its plan awaits approval:
+Phase 3 is approved and in progress. Done: migration 0002 and `economic.py` (`tr-econ`), tested only
+with made-up spreadsheets until the owner runs it. Remaining: steps 3 and 4 below.
 1. New migration 0002, append-only, every record with `available_at`; `as_of(t)` queries;
    tests proving no look-ahead. Date-only publications count from the next day.
 2. US macro vintages from the Philadelphia Fed real-time data set (read its terms first).

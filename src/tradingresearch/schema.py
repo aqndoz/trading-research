@@ -90,3 +90,27 @@ class CollectionFailure(Base):
     symbol: Mapped[str] = mapped_column(String(32))
     source: Mapped[str] = mapped_column(String(64))
     error: Mapped[str] = mapped_column(Text)
+
+
+class EconomicDataset(Base):
+    """One download of one economic series (all its published vintages)."""
+    __tablename__ = "economic_datasets"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    series: Mapped[str] = mapped_column(String(32), index=True)
+    source: Mapped[str] = mapped_column(String(64))
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    content_sha256: Mapped[str] = mapped_column(String(64))
+    raw_path: Mapped[str] = mapped_column(String(512))
+    limitations: Mapped[str] = mapped_column(Text, default="")
+
+
+class EconomicValue(Base):
+    """A row exists only when a vintage CHANGED a period's value. NULL = withdrawn."""
+    __tablename__ = "economic_values"
+    __table_args__ = (UniqueConstraint("dataset_id", "period", "vintage"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("economic_datasets.id"), index=True)
+    period: Mapped[date] = mapped_column(Date)
+    vintage: Mapped[str] = mapped_column(String(32))
+    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    value: Mapped[float | None] = mapped_column(Double, nullable=True)

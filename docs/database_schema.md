@@ -31,3 +31,9 @@ collection is "as revised today", not as originally published.
 ## Visibility rule for price bars
 `load_bars` shows a bar dated D only if it was retrieved after D ended (UTC) and `as_of` (which
 must include a time zone) is after D. Unfinished bars stay stored and are flagged `unfinished_bar`.
+
+## Economic data (migration 0002)
+`economic_datasets` (one download per series) and `economic_values` (a row only when a vintage
+changed a period's value). `economic.as_of(engine, series, when)` returns the series as published by
+`when`. Availability is late on purpose: monthly vintages count from the next month, quarterly from
+the quarter's third month. Source terms: informational, educational and research use.

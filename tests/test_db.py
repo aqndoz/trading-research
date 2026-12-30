@@ -13,7 +13,7 @@ def test_init_is_idempotent_and_preserves_data():
     init_db(e)
     v1 = get_schema_version(e)
     init_db(e)  # second call must not fail or change anything
-    assert get_schema_version(e) == v1 == "0001"
+    assert get_schema_version(e) == v1 == "0002"
 
 
 def test_cli_with_sqlite(monkeypatch, tmp_path):
