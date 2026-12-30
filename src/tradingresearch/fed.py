@@ -35,36 +35,40 @@ def download() -> bytes:
         return r.read()
 
 
-def ingest(engine: Engine, raw_dir: Path, *, fetch=download,
-           now: datetime | None = None) -> int | None:
+def ingest(engine: Engine, raw_dir: Path, *, fetch=download, now: datetime | None = None,
+           source: str = SOURCE, symbol: str = SYMBOL, kind: str = "FED",
+           zone: str = "America/New_York") -> int | None:
+    """Store new items from a central bank's RSS feed."""
     now = now or datetime.now(timezone.utc)
     try:
         body = fetch()
         items = ET.fromstring(body).findall("./channel/item")
         if not items:
             raise ValueError("feed has no items")
-        folder = raw_dir / SOURCE
+        folder = raw_dir / source
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"{now.strftime('%Y%m%dT%H%M%S%fZ')}.xml"
         new = []
         with Session(engine) as s:
-            held = set(s.scalars(select(Document.external_id).where(Document.source == SOURCE)))
+            held = set(s.scalars(select(Document.external_id).where(Document.source == source)))
             for item in items:
                 link = (item.findtext("link") or "").strip()
                 title = (item.findtext("title") or "").strip()
                 stamp = (item.findtext("pubDate") or "").strip()
                 if not (link and title and stamp):
                     raise ValueError("item is missing its link, title or date")
-                key = link.rsplit("/", 1)[-1][:128]
+                # RBNZ reuses headlines across years, so prefer the feed's own id
+                key = ((item.findtext("guid") or "").strip() if source != SOURCE else "")
+                key = (key or link.rsplit("/", 1)[-1])[-128:]
                 if key in held:
                     continue
                 held.add(key)
-                day = parsedate_to_datetime(stamp).astimezone(ZoneInfo("America/New_York")).date()
+                day = parsedate_to_datetime(stamp).astimezone(ZoneInfo(zone)).date()
                 new.append(Document(
-                    source=SOURCE, external_id=key, symbol=SYMBOL, kind="FED",
+                    source=source, external_id=key, symbol=symbol, kind=kind,
                     event_codes=(item.findtext("category") or "").strip()[:128],
                     title=title, url=link, published_on=day, source_timestamp=stamp[:40],
-                    available_at=available_at(day), retrieved_at=now,
+                    available_at=available_at(day, zone), retrieved_at=now,
                     reliability="official_central_bank", raw_path=str(path)))
             if new:
                 with open(path, "xb") as f:
@@ -75,7 +79,7 @@ def ingest(engine: Engine, raw_dir: Path, *, fetch=download,
     except Exception as e:
         log.error("collection failed: %s", e)
         with Session(engine) as s:
-            s.add(CollectionFailure(symbol=SYMBOL, source=SOURCE, error=f"{type(e).__name__}: {e}"))
+            s.add(CollectionFailure(symbol=symbol, source=source, error=f"{type(e).__name__}: {e}"))
             s.commit()
         return None
 

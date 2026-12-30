@@ -32,9 +32,9 @@ TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 SUBMISSIONS = "https://data.sec.gov/submissions/"
 
 
-def available_at(filed: date) -> datetime:
+def available_at(filed: date, zone: str = "America/New_York") -> datetime:
     next_day = datetime.combine(filed + timedelta(days=1), datetime.min.time(),
-                                ZoneInfo("America/New_York"))
+                                ZoneInfo(zone))
     return next_day.astimezone(timezone.utc)
 
 
