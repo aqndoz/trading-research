@@ -13,3 +13,7 @@ From Windows (after editing `.env`: TR_DB_HOST = server Tailscale name):
 ```powershell
 .\.venv\Scripts\tr-check --init-db
 ```
+
+## Daily collection
+`scripts/install_schedule.sh` adds a cron entry that runs `scripts/daily.sh`; output goes to `logs/daily.log`.
+`tr-fed` stores Federal Reserve release headlines (recent feed only, so history builds from first run).
