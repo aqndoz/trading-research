@@ -11,6 +11,7 @@ run() { echo "== $*"; .venv/bin/"$@" || failed="$failed $1"; }
   run tr-collect --start 2015-01-01
   run tr-econ
   run tr-filings
+  run tr-filingtext
   run tr-yields
   run tr-fed
   run tr-rbnz

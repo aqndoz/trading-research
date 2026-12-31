@@ -31,6 +31,7 @@ tr-yields = "tradingresearch.treasury:main"
 tr-fed = "tradingresearch.fed:main"
 tr-rbnz = "tradingresearch.rbnz:main"
 tr-news = "tradingresearch.gdelt:main"
+tr-filingtext = "tradingresearch.filingtext:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

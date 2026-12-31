@@ -18,6 +18,8 @@ with made-up data; the owner has since verified it. `tr-yields` and oil/gold pri
 `tr-fed` and daily scheduling added. `tr-rbnz` added (RBNZ terms: max 120 requests/hour, User-Agent `RBNZ-Automated-Agent/org/app`).
 `tr-news` (GDELT) added, not yet verified live. Stats NZ deferred: CPI and GDP were not in its API
 (expected 2027). Open: NZ figures (RBNZ spreadsheets?), news event classification.
+News history (approved): 1) `tr-filingtext` (8-K text), then older Fed statements if a reliable
+archive format is confirmed; 2) test GDELT in BigQuery on ONE month, checking query cost first.
 Do not start Phase 4 until the owner approves Phase 3 as complete.
 NZD/USD (Yahoo): about 5% of days have inconsistent high/low. Models use the close only; compare
 with RBNZ rates before using it for currency conversion.

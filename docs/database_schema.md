@@ -49,3 +49,7 @@ timestamp is unreliable. Companies that changed legal entity may have shorter hi
 ## World news
 `tr-news` stores GDELT headlines and links for the topics in `config/news.toml` (last 3 days each run).
 Source: The GDELT Project. Times are when GDELT first saw an item. No event classification yet.
+
+## Filing text (migration 0004)
+`tr-filingtext` stores the text of 8-K filings and their EX-99 exhibits in `document_texts`.
+`filingtext.texts_as_of(engine, when)` uses the filing's availability date. Kept private for research.

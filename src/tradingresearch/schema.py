@@ -134,3 +134,16 @@ class Document(Base):
     retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     reliability: Mapped[str] = mapped_column(String(32))
     raw_path: Mapped[str] = mapped_column(String(512))
+
+
+class DocumentText(Base):
+    """Text of one part of a filing. Visible whenever its Document is."""
+    __tablename__ = "document_texts"
+    __table_args__ = (UniqueConstraint("document_id", "position"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    section: Mapped[str] = mapped_column(String(32))  # 8-K, EX-99.1 (often the press release)
+    text: Mapped[str] = mapped_column(Text)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    raw_path: Mapped[str] = mapped_column(String(512))
