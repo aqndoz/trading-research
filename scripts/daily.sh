@@ -14,5 +14,6 @@ run() { echo "== $*"; .venv/bin/"$@" || failed="$failed $1"; }
   run tr-yields
   run tr-fed
   run tr-rbnz
+  run tr-news
   if [ -z "$failed" ]; then echo "DAILY RUN: all ok"; else echo "DAILY RUN: FAILED:$failed"; fi
 } 2>&1 | tee -a logs/daily.log

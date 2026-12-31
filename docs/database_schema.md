@@ -45,3 +45,7 @@ timestamp is unreliable. Companies that changed legal entity may have shorter hi
 
 ## Treasury yields
 `tr-yields` stores UST2Y and UST10Y in the economic tables; known from the next day (New York).
+
+## World news
+`tr-news` stores GDELT headlines and links for the topics in `config/news.toml` (last 3 days each run).
+Source: The GDELT Project. Times are when GDELT first saw an item. No event classification yet.

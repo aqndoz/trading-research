@@ -16,7 +16,9 @@ Phases 1-2 are written. Live Yahoo collection and the server setup are unconfirm
 Phase 3 is approved. `tr-econ` is verified on real data by the owner. `tr-filings` (SEC) is tested only
 with made-up data; the owner has since verified it. `tr-yields` and oil/gold prices added.
 `tr-fed` and daily scheduling added. `tr-rbnz` added (RBNZ terms: max 120 requests/hour, User-Agent `RBNZ-Automated-Agent/org/app`).
-Remaining: Stats NZ, then GDELT.
+`tr-news` (GDELT) added, not yet verified live. Stats NZ deferred: CPI and GDP were not in its API
+(expected 2027). Open: NZ figures (RBNZ spreadsheets?), news event classification.
+Do not start Phase 4 until the owner approves Phase 3 as complete.
 NZD/USD (Yahoo): about 5% of days have inconsistent high/low. Models use the close only; compare
 with RBNZ rates before using it for currency conversion.
 1. New migration 0002, append-only, every record with `available_at`; `as_of(t)` queries;

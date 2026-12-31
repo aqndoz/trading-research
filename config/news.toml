@@ -1,0 +1,15 @@
+# World news searches (GDELT). One request per topic per day: keep the list short.
+[topics]
+"AAPL" = '"Apple Inc"'
+"MSFT" = '"Microsoft"'
+"JPM" = '("JPMorgan" OR "JP Morgan")'
+"JNJ" = '"Johnson & Johnson"'
+"XOM" = '("ExxonMobil" OR "Exxon Mobil")'
+"PG" = '"Procter & Gamble"'
+"KO" = '"Coca-Cola"'
+"WMT" = '"Walmart"'
+"HD" = '"Home Depot"'
+"UNH" = '"UnitedHealth"'
+"NZ-ECONOMY" = '"New Zealand economy"'
+"GEOPOLITICS" = '(sanctions OR tariffs) "trade war"'
+"OIL" = '"oil prices"'
